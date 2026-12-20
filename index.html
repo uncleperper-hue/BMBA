@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus - Members Portal & Directory</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-black text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-purple-600 selection:text-white">
+
+    <!-- AUTHENTICATION & ONBOARDING VIEW -->
+    <div id="auth-container" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-zinc-900 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-purple-500/30 transition-all shadow-purple-950/50">
+            <!-- Header banner -->
+            <div class="bg-gradient-to-r from-purple-950 via-purple-900 to-black p-6 text-white text-center border-b border-purple-500/20">
+                <div class="w-12 h-12 bg-purple-600/20 rounded-xl mx-auto flex items-center justify-center mb-3 backdrop-blur-md border border-purple-500/40">
+                    <i class="fa-solid fa-shield-halved text-2xl text-purple-400"></i>
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight text-white">Nexus Portal</h1>
+                <p class="text-purple-300 text-sm mt-1">Exclusive Member Network & Directory</p>
+            </div>
+
+            <!-- Auth Forms Switcher -->
+            <div class="p-6">
+                <!-- Tabs -->
+                <div class="flex border-b border-zinc-800 mb-6">
+                    <button onclick="switchAuthTab('login')" id="tab-login" class="flex-1 pb-3 font-semibold text-purple-400 border-b-2 border-purple-500 text-sm transition-colors">Sign In</button>
+                    <button onclick="switchAuthTab('register')" id="tab-register" class="flex-1 pb-3 font-medium text-zinc-500 hover:text-zinc-300 border-b-2 border-transparent text-sm transition-colors">Register Account</button>
+                </div>
+
+                <!-- Login Form -->
+                <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Email Address</label>
+                        <input type="email" id="login-email" required value="alex.rivera@nexus.org" class="w-full px-4 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-white focus:outline-none focus:ring-2 focus:ring-purple-500/40 focus:border-purple-500 text-sm">
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400">Password</label>
+                            <a href="#" onclick="showCustomModal('Password Reset', 'A reset link has been simulated to your email.', 'info')" class="text-xs text-purple-400 hover:underline">Forgot?</a>
+                        </div>
+                        <input type="password" id="login-pass" required value="password123" class="w-full px-4 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-white focus:outline-none focus:ring-2 focus:ring-purple-500/40 focus:border-purple-500 text-sm">
+                    </div>
+                    <div class="pt-2">
+                        <button type="submit" class="w-full bg-purple-600 hover:bg-purple-500 text-white font-semibold py-3 rounded-xl shadow-lg shadow-purple-900/40 transition-all text-sm border border-purple-400/30">Sign In to Portal</button>
+                    </div>
+                    <div class="mt-4 p-3 bg-purple-950/40 rounded-xl border border-purple-900/50 text-xs text-purple-300 flex items-start gap-2">
+                        <i class="fa-solid fa-circle-info mt-0.5 text-purple-400"></i>
+                        <div><strong>Demo Note:</strong> Use standard credentials above or switch to Register. Toggle Admin view anytime once logged in.</div>
+                    </div>
+                </form>
+
+                <!-- Registration / Onboarding Form -->
+                <form id="form-register" onsubmit="handleRegister(event)" class="space-y-3 hidden max-h-[60vh] overflow-y-auto pr-1">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Full Name *</label>
+                            <input type="text" id="reg-name" required placeholder="Jane Doe" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white focus:outline-none focus:ring-2 focus:ring-purple-500/40 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Email *</label>
+                            <input type="email" id="reg-email" required placeholder="jane@example.com" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white focus:outline-none focus:ring-2 focus:ring-purple-500/40 text-sm">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Region / Chapter *</label>
+                            <select id="reg-chapter" required class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white focus:outline-none focus:ring-2 focus:ring-purple-500/40 text-sm">
+                                <option value="">Select Region...</option>
+                                <option value="North America">North America</option>
+                                <option value="Europe">Europe</option>
+                                <option value="Asia Pacific">Asia Pacific</option>
+                                <option value="Latin America">Latin America</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Profession *</label>
+                            <input type="text" id="reg-profession" required placeholder="Software Engineering" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white focus:outline-none focus:ring-2 focus:ring-purple-500/40 text-sm">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Join Date / Year *</label>
+                            <input type="number" id="reg-joindate" required placeholder="2026" min="2000" max="2026" value="2026" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white focus:outline-none focus:ring-2 focus:ring-purple-500/40 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Phone *</label>
+                            <input type="tel" id="reg-phone" required placeholder="+1 (555) 019-2834" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white focus:outline-none focus:ring-2 focus:ring-purple-500/40 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Bio & Areas of Expertise</label>
+                        <textarea id="reg-bio" rows="2" placeholder="Brief background..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white focus:outline-none focus:ring-2 focus:ring-purple-500/40 text-sm"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">LinkedIn / Social URL</label>
+                        <input type="url" id="reg-social" placeholder="https://linkedin.com/in/username" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white focus:outline-none focus:ring-2 focus:ring-purple-500/40 text-sm">
+                    </div>
+                    <div class="pt-2">
+                        <button type="submit" class="w-full bg-purple-600 hover:bg-purple-500 text-white font-semibold py-3 rounded-xl shadow-lg shadow-purple-900/40 transition-all text-sm border border-purple-400/30">Submit Membership Application</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div id="app-wrapper" class="flex-1 flex flex-col hidden bg-black text-slate-100">
+        
+        <!-- TOP NAVIGATION BAR -->
+        <header class="bg-zinc-950 border-b border-zinc-800 sticky top-0 z-30 shadow-md">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <!-- Left brand -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-900 rounded-xl flex items-center justify-center text-white shadow-lg shadow-purple-900/40 font-bold text-lg border border-purple-400/30">
+                        N
+                    </div>
+                    <div>
+                        <span class="font-bold text-white tracking-tight text-lg">Nexus</span>
+                        <span class="hidden sm:inline-block text-xs px-2 py-0.5 ml-2 bg-purple-950/80 text-purple-300 font-semibold rounded-full border border-purple-800/60">Member Portal</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Nav Tabs -->
+                <nav class="hidden md:flex items-center gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800">
+                    <button onclick="switchTab('feed')" id="nav-btn-feed" class="px-4 py-2 rounded-lg text-sm font-medium transition-all text-white bg-purple-600 shadow-sm border border-purple-500/30">News & Events</button>
+                    <button onclick="switchTab('directory')" id="nav-btn-directory" class="px-4 py-2 rounded-lg text-sm font-medium transition-all text-zinc-400 hover:text-white">Member Directory</button>
+                    <button onclick="switchTab('repository')" id="nav-btn-repository" class="px-4 py-2 rounded-lg text-sm font-medium transition-all text-zinc-400 hover:text-white">Document Repo</button>
+                    <button onclick="switchTab('profile')" id="nav-btn-profile" class="px-4 py-2 rounded-lg text-sm font-medium transition-all text-zinc-400 hover:text-white">My Profile</button>
+                </nav>
+
+                <!-- Right profile & Admin toggle -->
+                <div class="flex items-center gap-3">
+                    <!-- Admin mode toggle badge -->
+                    <div class="hidden sm:flex items-center bg-zinc-900 px-3 py-1.5 rounded-xl border border-zinc-800 text-xs">
+                        <span class="text-zinc-400 mr-2 font-medium">Role:</span>
+                        <button onclick="toggleAdminRole()" id="role-toggle-btn" class="font-bold text-purple-400 hover:underline flex items-center gap-1">
+                            <span id="role-badge-text">Member</span>
+                            <i class="fa-solid fa-arrows-rotate text-[10px]"></i>
+                        </button>
+                    </div>
+
+                    <!-- User Avatar & dropdown trigger -->
+                    <div class="relative">
+                        <button onclick="toggleUserDropdown()" class="flex items-center gap-2 focus:outline-none">
+                            <img id="header-user-avatar" src="https://placehold.co/100x100/6b21a8/ffffff?text=AR" class="w-10 h-10 rounded-xl object-cover border-2 border-purple-500/60 shadow-md">
+                        </button>
+
+                        <!-- Dropdown Menu -->
+                        <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-800 py-2 z-50">
+                            <div class="px-4 py-2 border-b border-zinc-800">
+                                <p id="dropdown-user-name" class="font-semibold text-sm text-white">Alex Rivera</p>
+                                <p id="dropdown-user-email" class="text-xs text-zinc-400 truncate">alex.rivera@nexus.org</p>
+                            </div>
+                            <div class="sm:hidden px-4 py-2 border-b border-zinc-800 flex items-center justify-between">
+                                <span class="text-xs font-semibold text-zinc-400">Admin Mode</span>
+                                <button onclick="toggleAdminRole()" class="text-xs font-bold text-purple-400 bg-purple-950/60 px-2 py-1 rounded-md border border-purple-900" id="mobile-role-text">Member</button>
+                            </div>
+                            <button onclick="switchTab('profile'); toggleUserDropdown();" class="w-full text-left px-4 py-2 text-xs text-zinc-300 hover:bg-zinc-800 flex items-center gap-2">
+                                <i class="fa-solid fa-user-gear text-purple-400 w-4"></i> Edit Profile & Settings
+                            </button>
+                            <button onclick="handleLogout()" class="w-full text-left px-4 py-2 text-xs text-rose-400 hover:bg-rose-950/40 flex items-center gap-2">
+                                <i class="fa-solid fa-right-from-bracket text-rose-400 w-4"></i> Sign Out
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 mb-16 md:mb-0">
+            
+            <!-- ADMIN BANNER (Visible only when in Admin Mode) -->
+            <div id="admin-banner" class="hidden mb-6 bg-gradient-to-r from-purple-950 via-zinc-900 to-purple-900 text-white rounded-2xl p-4 shadow-xl border border-purple-500/40 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-purple-600/30 rounded-xl flex items-center justify-center backdrop-blur-md border border-purple-400/40">
+                        <i class="fa-solid fa-shield text-purple-300 text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-base text-white">Administrator Mode Active</h2>
+                        <p class="text-purple-200 text-xs">You have full permissions to review member accounts, publish announcements, and manage uploads.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="openAdminModal('pending-members')" class="bg-purple-600 text-white font-semibold px-3 py-2 rounded-xl text-xs shadow-md hover:bg-purple-500 transition-all flex items-center gap-1.5 border border-purple-400/30">
+                        <span id="admin-pending-count" class="bg-rose-500 text-white px-1.5 py-0.2 rounded-full text-[10px]">2</span>
+                        Pending Approvals
+                    </button>
+                    <button onclick="openAdminModal('add-news')" class="bg-zinc-800 border border-purple-500/40 text-purple-200 font-semibold px-3 py-2 rounded-xl text-xs hover:bg-zinc-700 transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus text-purple-400"></i> Post News / Event
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 1: NEWS & EVENTS FEED -->
+            <section id="tab-content-feed" class="space-y-6">
+                <!-- Hero announcement banner -->
+                <div class="relative bg-gradient-to-br from-zinc-900 via-purple-950 to-black rounded-3xl p-6 sm:p-8 text-white overflow-hidden shadow-2xl border border-purple-500/30">
+                    <div class="absolute right-0 bottom-0 translate-x-10 translate-y-10 w-80 h-80 bg-purple-600/10 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="relative z-10 max-w-2xl">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-950/80 border border-purple-500/40 text-xs font-semibold text-purple-300 mb-3 backdrop-blur-md">
+                            <i class="fa-solid fa-bolt text-purple-400"></i> Global Annual Summit 2026 Announced
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2 text-white">Connect, Innovate & Lead Together</h2>
+                        <p class="text-zinc-300 text-sm sm:text-base leading-relaxed mb-6">Explore regional chapters, register for upcoming masterclasses, and access critical governance resources in our refreshed member hub.</p>
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="filterFeedCategory('Event')" class="bg-purple-600 hover:bg-purple-500 text-white font-semibold px-4 py-2.5 rounded-xl text-xs shadow-lg shadow-purple-900/40 transition-all border border-purple-400/30">View Upcoming Events</button>
+                            <button onclick="switchTab('directory')" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-semibold px-4 py-2.5 rounded-xl text-xs backdrop-blur-md transition-all">Explore Directory</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feed controls & category pills -->
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-2 sm:pb-0">
+                        <button onclick="filterFeedCategory('All')" id="feed-cat-All" class="feed-cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white shadow-sm shrink-0 border border-purple-500/30">All Updates</button>
+                        <button onclick="filterFeedCategory('News')" id="feed-cat-News" class="feed-cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 hover:bg-zinc-800 hover:text-white shrink-0">News & Announcements</button>
+                        <button onclick="filterFeedCategory('Event')" id="feed-cat-Event" class="feed-cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 hover:bg-zinc-800 hover:text-white shrink-0">Events & Webinars</button>
+                        <button onclick="filterFeedCategory('Policy')" id="feed-cat-Policy" class="feed-cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 hover:bg-zinc-800 hover:text-white shrink-0">Governance</button>
+                    </div>
+                    <div class="w-full sm:w-72 relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-zinc-500 text-xs"></i>
+                        <input type="text" id="feed-search" oninput="renderFeed()" placeholder="Search announcements..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-zinc-800 bg-zinc-900 text-white text-xs focus:outline-none focus:ring-2 focus:ring-purple-500/40 focus:border-purple-500">
+                    </div>
+                </div>
+
+                <!-- Feed Cards Grid -->
+                <div id="feed-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </section>
+
+            <!-- TAB 2: MEMBER DIRECTORY & QUERY -->
+            <section id="tab-content-directory" class="hidden space-y-6">
+                <!-- Directory Header & Filters -->
+                <div class="bg-zinc-900 p-6 rounded-3xl border border-zinc-800 shadow-xl space-y-4">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-xl font-bold text-white">Member Directory</h2>
+                            <p class="text-xs text-zinc-400 mt-0.5">Search and filter verified members across all global chapters and industries.</p>
+                        </div>
+                        <div class="text-xs font-semibold bg-purple-950/80 text-purple-300 px-3 py-1.5 rounded-xl border border-purple-800/60">
+                            <span id="directory-count">0</span> Members Found
+                        </div>
+                    </div>
+
+                    <!-- Filter Controls Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-zinc-800">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Search Name / Keyword</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-search absolute left-3 top-2.5 text-zinc-500 text-xs"></i>
+                                <input type="text" id="dir-search-name" oninput="applyDirectoryFilters()" placeholder="e.g. Alex..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white text-xs focus:outline-none focus:ring-2 focus:ring-purple-500/40">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Region / Chapter</label>
+                            <select id="dir-filter-region" onchange="applyDirectoryFilters()" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white text-xs focus:outline-none focus:ring-2 focus:ring-purple-500/40">
+                                <option value="">All Regions</option>
+                                <option value="North America">North America</option>
+                                <option value="Europe">Europe</option>
+                                <option value="Asia Pacific">Asia Pacific</option>
+                                <option value="Latin America">Latin America</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Profession / Industry</label>
+                            <select id="dir-filter-profession" onchange="applyDirectoryFilters()" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white text-xs focus:outline-none focus:ring-2 focus:ring-purple-500/40">
+                                <option value="">All Professions</option>
+                                <option value="Software">Software & Tech</option>
+                                <option value="Finance">Finance & Investment</option>
+                                <option value="Healthcare">Healthcare & Bio</option>
+                                <option value="Consulting">Strategy Consulting</option>
+                                <option value="Design">Product & Design</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Join Year (Min)</label>
+                            <select id="dir-filter-year" onchange="applyDirectoryFilters()" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white text-xs focus:outline-none focus:ring-2 focus:ring-purple-500/40">
+                                <option value="">Any Join Year</option>
+                                <option value="2026">2026</option>
+                                <option value="2025">2025</option>
+                                <option value="2024">2024 or earlier</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Directory Grid -->
+                <div id="directory-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Populated via JS -->
+                </div>
+            </section>
+
+            <!-- TAB 3: DOCUMENT REPOSITORY -->
+            <section id="tab-content-repository" class="hidden space-y-6">
+                <!-- Repository Header -->
+                <div class="bg-zinc-900 p-6 rounded-3xl border border-zinc-800 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-white">Document Repository</h2>
+                        <p class="text-xs text-zinc-400 mt-0.5">Secure archive of bylaws, annual governance reports, meeting minutes, and official templates.</p>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                        <div class="relative flex-1 sm:w-64">
+                            <i class="fa-solid fa-search absolute left-3 top-2.5 text-zinc-500 text-xs"></i>
+                            <input type="text" id="repo-search" oninput="renderRepository()" placeholder="Search documents..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white text-xs focus:outline-none focus:ring-2 focus:ring-purple-500/40">
+                        </div>
+                        <button onclick="openUploadDocModal()" id="upload-doc-btn" class="hidden bg-purple-600 hover:bg-purple-500 text-white font-semibold px-4 py-2 rounded-xl text-xs shadow-lg shadow-purple-900/40 transition-all shrink-0 border border-purple-400/30">
+                            <i class="fa-solid fa-upload mr-1"></i> Upload
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Document Category Tabs -->
+                <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                    <button onclick="filterRepoCategory('All')" id="repo-cat-All" class="repo-cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white shadow-sm shrink-0 border border-purple-500/30">All Documents</button>
+                    <button onclick="filterRepoCategory('Bylaws')" id="repo-cat-Bylaws" class="repo-cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 hover:bg-zinc-800 hover:text-white shrink-0">Bylaws & Legal</button>
+                    <button onclick="filterRepoCategory('Reports')" id="repo-cat-Reports" class="repo-cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 hover:bg-zinc-800 hover:text-white shrink-0">Reports & Financials</button>
+                    <button onclick="filterRepoCategory('Templates')" id="repo-cat-Templates" class="repo-cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 hover:bg-zinc-800 hover:text-white shrink-0">Templates & Forms</button>
+                </div>
+
+                <!-- Document Grid -->
+                <div id="repository-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Populated via JS -->
+                </div>
+            </section>
+
+            <!-- TAB 4: MY PROFILE & SETTINGS -->
+            <section id="tab-content-profile" class="hidden space-y-6 max-w-4xl mx-auto">
+                <div class="bg-zinc-900 rounded-3xl border border-zinc-800 shadow-xl overflow-hidden">
+                    <div class="bg-gradient-to-r from-purple-950 via-zinc-900 to-black p-6 text-white flex items-center justify-between border-b border-zinc-800">
+                        <div class="flex items-center gap-4">
+                            <img id="profile-avatar-large" src="https://placehold.co/120x120/6b21a8/ffffff?text=AR" class="w-16 h-16 rounded-2xl object-cover border-2 border-purple-500 shadow-md">
+                            <div>
+                                <h2 id="profile-display-name" class="text-xl font-bold text-white">Alex Rivera</h2>
+                                <p id="profile-display-role" class="text-purple-300 text-xs">Software Engineering • North America Chapter</p>
+                            </div>
+                        </div>
+                        <span class="bg-purple-950/80 text-purple-300 px-3 py-1 rounded-full text-xs font-semibold border border-purple-800/60 backdrop-blur-md">Verified Member</span>
+                    </div>
+
+                    <form onsubmit="saveProfile(event)" class="p-6 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Full Name</label>
+                                <input type="text" id="prof-name" required class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/40">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Email Address</label>
+                                <input type="email" id="prof-email" required class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/40">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Chapter / Region</label>
+                                <select id="prof-chapter" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/40">
+                                    <option value="North America">North America</option>
+                                    <option value="Europe">Europe</option>
+                                    <option value="Asia Pacific">Asia Pacific</option>
+                                    <option value="Latin America">Latin America</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Profession</label>
+                                <input type="text" id="prof-profession" required class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/40">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Phone</label>
+                                <input type="text" id="prof-phone" required class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/40">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Bio & Expertise Summary</label>
+                            <textarea id="prof-bio" rows="3" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/40"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Social / Professional Link</label>
+                            <input type="url" id="prof-social" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/40">
+                        </div>
+                        <div class="flex justify-end pt-2">
+                            <button type="submit" class="bg-purple-600 hover:bg-purple-500 text-white font-semibold px-6 py-2.5 rounded-xl text-sm shadow-lg shadow-purple-900/40 transition-all border border-purple-400/30">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+
+        <!-- MOBILE BOTTOM NAVIGATION BAR -->
+        <div class="md:hidden fixed bottom-0 left-0 right-0 bg-zinc-950 border-t border-zinc-800 z-40 px-4 py-2 flex justify-around items-center shadow-2xl">
+            <button onclick="switchTab('feed')" id="mob-nav-feed" class="flex flex-col items-center text-purple-400 text-[10px] font-semibold gap-1">
+                <i class="fa-solid fa-newspaper text-lg"></i>
+                Feed
+            </button>
+            <button onclick="switchTab('directory')" id="mob-nav-directory" class="flex flex-col items-center text-zinc-500 text-[10px] font-medium gap-1">
+                <i class="fa-solid fa-address-book text-lg"></i>
+                Directory
+            </button>
+            <button onclick="switchTab('repository')" id="mob-nav-repository" class="flex flex-col items-center text-zinc-500 text-[10px] font-medium gap-1">
+                <i class="fa-solid fa-folder-open text-lg"></i>
+                Files
+            </button>
+            <button onclick="switchTab('profile')" id="mob-nav-profile" class="flex flex-col items-center text-zinc-500 text-[10px] font-medium gap-1">
+                <i class="fa-solid fa-user text-lg"></i>
+                Profile
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL POPUP CONTAINER -->
+    <div id="modal-container" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="modal-content-box" class="bg-zinc-900 w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border border-purple-500/30 transition-all text-slate-100">
+            <!-- Populated dynamically via JS -->
+        </div>
+    </div>
+
+    <!-- APPLICATION JAVASCRIPT LOGIC -->
+    <script>
+        // --- State Management ---
+        let currentUser = {
+            id: 'u-1',
+            name: 'Alex Rivera',
+            email: 'alex.rivera@nexus.org',
+            chapter: 'North America',
+            profession: 'Software',
+            joinDate: '2024',
+            phone: '+1 (555) 382-9102',
+            bio: 'Lead Architect specializing in distributed systems and community mentorship.',
+            social: 'https://linkedin.com/in/alexrivera',
+            avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+            isAdmin: true
+        };
+
+        let membersData = [
+            { id: 'u-1', name: 'Alex Rivera', email: 'alex.rivera@nexus.org', chapter: 'North America', profession: 'Software', joinDate: '2024', phone: '+1 (555) 382-9102', bio: 'Lead Architect specializing in distributed systems and community mentorship.', social: 'https://linkedin.com', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80', status: 'Approved' },
+            { id: 'u-2', name: 'Sophia Chen', email: 'sophia.chen@nexus.org', chapter: 'Asia Pacific', profession: 'Finance', joinDate: '2023', phone: '+65 9123 4567', bio: 'Fintech venture capitalist and regional chapter coordinator.', social: 'https://linkedin.com', avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80', status: 'Approved' },
+            { id: 'u-3', name: 'Marcus Vance', email: 'marcus.v@nexus.org', chapter: 'Europe', profession: 'Consulting', joinDate: '2025', phone: '+44 20 7946 0912', bio: 'Partner at Strategy Group Europe. Advisory board member.', social: 'https://linkedin.com', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80', status: 'Approved' },
+            { id: 'u-4', name: 'Elena Rostova', email: 'elena.r@nexus.org', chapter: 'Europe', profession: 'Healthcare', joinDate: '2026', phone: '+33 1 42 68 55 00', bio: 'Biotech researcher and medical innovation consultant.', social: 'https://linkedin.com', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80', status: 'Approved' },
+            { id: 'u-5', name: 'David Kim', email: 'david.kim@nexus.org', chapter: 'North America', profession: 'Design', joinDate: '2024', phone: '+1 (415) 892-3341', bio: 'Principal UX Designer crafting next-gen collaborative tools.', social: 'https://linkedin.com', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80', status: 'Approved' }
+        ];
+
+        let pendingMembersData = [
+            { id: 'u-p1', name: 'Jordan Taylor', email: 'jordan.t@example.com', chapter: 'Latin America', profession: 'Consulting', joinDate: '2026', phone: '+52 55 1234 5678', bio: 'Operations strategist wanting to join the LatAm chapter.', social: 'https://linkedin.com', avatar: 'https://placehold.co/100x100/6b21a8/ffffff?text=JT', status: 'Pending' },
+            { id: 'u-p2', name: 'Amina Diallo', email: 'amina.d@example.com', chapter: 'Europe', profession: 'Software', joinDate: '2026', phone: '+49 30 901820', bio: 'Cloud engineer focused on security protocols.', social: 'https://linkedin.com', avatar: 'https://placehold.co/100x100/6b21a8/ffffff?text=AD', status: 'Pending' }
+        ];
+
+        let feedData = [
+            {
+                id: 'f-1',
+                category: 'Event',
+                title: 'Global Leadership & AI Masterclass 2026',
+                date: 'March 28, 2026 • 15:00 UTC',
+                author: 'Executive Committee',
+                image: 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=600&auto=format&fit=crop&q=80',
+                content: 'Join top executives and technical leads for an interactive seminar on responsible AI governance, scaling multi-region teams, and future outlooks for 2026.',
+                rsvpd: true,
+                rsvpsCount: 42
+            },
+            {
+                id: 'f-2',
+                category: 'News',
+                title: 'Q1 Regional Chapter Expansion in LATAM',
+                date: 'March 12, 2026',
+                author: 'Sophia Chen',
+                image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&auto=format&fit=crop&q=80',
+                content: 'We are thrilled to announce the opening of two new networking hubs in Mexico City and São Paulo, welcoming over 50 regional professionals this quarter.',
+                rsvpd: false,
+                rsvpsCount: 19
+            },
+            {
+                id: 'f-3',
+                category: 'Policy',
+                title: 'Updated 2026 Member Conduct & Privacy Protocols',
+                date: 'February 28, 2026',
+                author: 'Governance Board',
+                image: 'https://images.unsplash.com/photo-1450133064473-71024230f91b?w=600&auto=format&fit=crop&q=80',
+                content: 'Review the latest updates to directory visibility controls and peer-to-peer networking guidelines designed to safeguard member data privacy.',
+                rsvpd: false,
+                rsvpsCount: 12
+            }
+        ];
+
+        let repoData = [
+            { id: 'r-1', title: 'Nexus Global Constitution & Bylaws (2026)', category: 'Bylaws', size: '2.4 MB', type: 'PDF', date: 'Jan 10, 2026', downloads: 148 },
+            { id: 'r-2', title: 'Annual Financial Transparency Report 2025', category: 'Reports', size: '5.1 MB', type: 'PDF', date: 'Feb 02, 2026', downloads: 92 },
+            { id: 'r-3', title: 'Chapter Event Reimbursement Form Template', category: 'Templates', size: '420 KB', type: 'DOCX', date: 'Jan 15, 2026', downloads: 215 },
+            { id: 'r-4', title: 'Global Directory Privacy Guidelines & Ethics', category: 'Bylaws', size: '1.1 MB', type: 'PDF', date: 'Feb 20, 2026', downloads: 64 },
+            { id: 'r-5', title: 'Q4 Strategy & Expansion Whitepaper', category: 'Reports', size: '3.8 MB', type: 'PDF', date: 'Dec 18, 2025', downloads: 110 }
+        ];
+
+        let currentFeedCategory = 'All';
+        let currentRepoCategory = 'All';
+
+        // --- Initialization ---
+        window.addEventListener('DOMContentLoaded', () => {
+            updateUIForAuth();
+        });
+
+        // --- Auth Functions ---
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('form-login');
+            const regForm = document.getElementById('form-register');
+            const loginTab = document.getElementById('tab-login');
+            const regTab = document.getElementById('tab-register');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                loginTab.className = "flex-1 pb-3 font-semibold text-purple-400 border-b-2 border-purple-500 text-sm transition-colors";
+                regTab.className = "flex-1 pb-3 font-medium text-zinc-500 hover:text-zinc-300 border-b-2 border-transparent text-sm transition-colors";
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                regTab.className = "flex-1 pb-3 font-semibold text-purple-400 border-b-2 border-purple-500 text-sm transition-colors";
+                loginTab.className = "flex-1 pb-3 font-medium text-zinc-500 hover:text-zinc-300 border-b-2 border-transparent text-sm transition-colors";
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            document.getElementById('auth-container').classList.add('hidden');
+            document.getElementById('app-wrapper').classList.remove('hidden');
+            initAppViews();
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const chapter = document.getElementById('reg-chapter').value;
+            const profession = document.getElementById('reg-profession').value;
+            const joinDate = document.getElementById('reg-joindate').value;
+            const phone = document.getElementById('reg-phone').value;
+            const bio = document.getElementById('reg-bio').value || 'New member.';
+            const social = document.getElementById('reg-social').value || 'https://linkedin.com';
+
+            const newMem = {
+                id: 'u-' + (membersData.length + 10),
+                name, email, chapter, profession, joinDate, phone, bio, social,
+                avatar: `https://placehold.co/150x150/6b21a8/ffffff?text=${name.split(' ').map(n=>n[0]).join('')}`,
+                status: 'Approved'
+            };
+
+            currentUser = newMem;
+            membersData.unshift(newMem);
+            
+            document.getElementById('auth-container').classList.add('hidden');
+            document.getElementById('app-wrapper').classList.remove('hidden');
+            initAppViews();
+            showCustomModal('Welcome to Nexus!', 'Your membership application has been approved and your profile is live.', 'success');
+        }
+
+        function handleLogout() {
+            document.getElementById('app-wrapper').classList.add('hidden');
+            document.getElementById('auth-container').classList.remove('hidden');
+            document.getElementById('user-dropdown').classList.add('hidden');
+        }
+
+        function toggleAdminRole() {
+            currentUser.isAdmin = !currentUser.isAdmin;
+            updateUIForAuth();
+            showCustomModal('Role Switched', `You are now viewing as ${currentUser.isAdmin ? 'an Administrator' : 'a Standard Member'}.`, 'info');
+        }
+
+        function updateUIForAuth() {
+            document.getElementById('header-user-avatar').src = currentUser.avatar;
+            document.getElementById('dropdown-user-name').innerText = currentUser.name;
+            document.getElementById('dropdown-user-email').innerText = currentUser.email;
+
+            const adminBanner = document.getElementById('admin-banner');
+            const uploadBtn = document.getElementById('upload-doc-btn');
+            const roleBadgeText = document.getElementById('role-badge-text');
+            const mobileRoleText = document.getElementById('mobile-role-text');
+
+            if (currentUser.isAdmin) {
+                adminBanner.classList.remove('hidden');
+                uploadBtn.classList.remove('hidden');
+                roleBadgeText.innerText = 'Admin (Click to switch)';
+                mobileRoleText.innerText = 'Admin';
+            } else {
+                adminBanner.classList.add('hidden');
+                uploadBtn.classList.add('hidden');
+                roleBadgeText.innerText = 'Member (Click to switch)';
+                mobileRoleText.innerText = 'Member';
+            }
+
+            document.getElementById('prof-name').value = currentUser.name;
+            document.getElementById('prof-email').value = currentUser.email;
+            document.getElementById('prof-chapter').value = currentUser.chapter;
+            document.getElementById('prof-profession').value = currentUser.profession;
+            document.getElementById('prof-phone').value = currentUser.phone;
+            document.getElementById('prof-bio').value = currentUser.bio;
+            document.getElementById('prof-social').value = currentUser.social;
+            document.getElementById('profile-avatar-large').src = currentUser.avatar;
+            document.getElementById('profile-display-name').innerText = currentUser.name;
+            document.getElementById('profile-display-role').innerText = `${currentUser.profession} • ${currentUser.chapter} Chapter`;
+        }
+
+        function initAppViews() {
+            renderFeed();
+            renderDirectory(membersData);
+            renderRepository();
+            document.getElementById('admin-pending-count').innerText = pendingMembersData.length;
+        }
+
+        function toggleUserDropdown() {
+            const dropdown = document.getElementById('user-dropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        // --- Tab Navigation ---
+        function switchTab(tabName) {
+            const tabs = ['feed', 'directory', 'repository', 'profile'];
+            tabs.forEach(t => {
+                const content = document.getElementById(`tab-content-${t}`);
+                const btnDesk = document.getElementById(`nav-btn-${t}`);
+                const btnMob = document.getElementById(`mob-nav-${t}`);
+
+                if (t === tabName) {
+                    content.classList.remove('hidden');
+                    if (btnDesk) {
+                        btnDesk.className = "px-4 py-2 rounded-lg text-sm font-medium transition-all text-white bg-purple-600 shadow-sm border border-purple-500/30";
+                    }
+                    if (btnMob) {
+                        btnMob.className = "flex flex-col items-center text-purple-400 text-[10px] font-semibold gap-1";
+                    }
+                } else {
+                    content.classList.add('hidden');
+                    if (btnDesk) {
+                        btnDesk.className = "px-4 py-2 rounded-lg text-sm font-medium transition-all text-zinc-400 hover:text-white";
+                    }
+                    if (btnMob) {
+                        btnMob.className = "flex flex-col items-center text-zinc-500 text-[10px] font-medium gap-1";
+                    }
+                }
+            });
+            document.getElementById('user-dropdown').classList.add('hidden');
+        }
+
+        // --- Feed Functions ---
+        function filterFeedCategory(cat) {
+            currentFeedCategory = cat;
+            document.querySelectorAll('.feed-cat-btn').forEach(btn => {
+                btn.className = "feed-cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 hover:bg-zinc-800 hover:text-white shrink-0";
+            });
+            document.getElementById(`feed-cat-${cat}`).className = "feed-cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white shadow-sm shrink-0 border border-purple-500/30";
+            renderFeed();
+        }
+
+        function renderFeed() {
+            const grid = document.getElementById('feed-grid');
+            const searchVal = document.getElementById('feed-search').value.toLowerCase();
+            
+            let filtered = feedData.filter(item => {
+                const matchesCat = currentFeedCategory === 'All' || item.category === currentFeedCategory;
+                const matchesSearch = item.title.toLowerCase().includes(searchVal) || item.content.toLowerCase().includes(searchVal);
+                return matchesCat && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center text-zinc-500 text-sm">No announcements or events found matching your criteria.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => `
+                <div class="bg-zinc-900 rounded-3xl border border-zinc-800 shadow-xl overflow-hidden flex flex-col hover:border-purple-500/50 transition-all">
+                    <div class="relative h-48 overflow-hidden bg-zinc-950">
+                        <img src="${item.image}" class="w-full h-full object-cover opacity-80" onerror="this.src='https://placehold.co/600x400/6b21a8/ffffff?text=Nexus'">
+                        <span class="absolute top-3 left-3 px-3 py-1 bg-zinc-950/90 backdrop-blur-md rounded-full text-[10px] font-bold text-purple-300 uppercase tracking-wider border border-purple-500/30">${item.category}</span>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between text-xs text-zinc-400 mb-2">
+                                <span><i class="fa-regular fa-calendar mr-1"></i> ${item.date}</span>
+                                <span>By ${item.author}</span>
+                            </div>
+                            <h3 class="font-bold text-white text-base mb-2 leading-snug">${item.title}</h3>
+                            <p class="text-zinc-300 text-xs leading-relaxed line-clamp-3 mb-4">${item.content}</p>
+                        </div>
+                        <div class="pt-4 border-t border-zinc-800 flex items-center justify-between">
+                            <span class="text-xs text-zinc-400 font-medium"><i class="fa-solid fa-user-group text-purple-400 mr-1"></i> ${item.rsvpsCount} Attending</span>
+                            ${item.category === 'Event' ? `
+                                <button onclick="toggleRsvp('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${item.rsvpd ? 'bg-purple-950/80 text-purple-300 border border-purple-800/60' : 'bg-purple-600 text-white shadow-sm hover:bg-purple-500 border border-purple-400/30'} transition-all">
+                                    ${item.rsvpd ? '<i class="fa-solid fa-check mr-1"></i> RSVP’d' : 'RSVP Now'}
+                                </button>
+                            ` : `
+                                <button onclick="openPostModal('${item.id}')" class="text-purple-400 font-semibold text-xs hover:underline">Read Full Article →</button>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleRsvp(id) {
+            const item = feedData.find(f => f.id === id);
+            if (item) {
+                item.rsvpd = !item.rsvpd;
+                item.rsvpsCount += item.rsvpd ? 1 : -1;
+                renderFeed();
+                showCustomModal('RSVP Updated', item.rsvpd ? 'You are successfully registered for this event!' : 'Your RSVP has been cancelled.', 'success');
+            }
+        }
+
+        // --- Directory & Advanced Query ---
+        function applyDirectoryFilters() {
+            const nameQuery = document.getElementById('dir-search-name').value.toLowerCase();
+            const regionQuery = document.getElementById('dir-filter-region').value;
+            const profQuery = document.getElementById('dir-filter-profession').value;
+            const yearQuery = document.getElementById('dir-filter-year').value;
+
+            let filtered = membersData.filter(m => {
+                const matchesName = m.name.toLowerCase().includes(nameQuery) || m.profession.toLowerCase().includes(nameQuery) || m.bio.toLowerCase().includes(nameQuery);
+                const matchesRegion = !regionQuery || m.chapter === regionQuery;
+                const matchesProf = !profQuery || m.profession.includes(profQuery);
+                const matchesYear = !yearQuery || (yearQuery === '2026' ? m.joinDate === '2026' : parseInt(m.joinDate) <= 2025);
+                return matchesName && matchesRegion && matchesProf && matchesYear;
+            });
+
+            renderDirectory(filtered);
+        }
+
+        function renderDirectory(list) {
+            const grid = document.getElementById('directory-grid');
+            document.getElementById('directory-count').innerText = list.length;
+
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center text-zinc-500 text-sm">No members found matching your query filters.</div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(m => `
+                <div class="bg-zinc-900 rounded-3xl border border-zinc-800 shadow-xl p-6 flex flex-col justify-between hover:border-purple-500/50 transition-all">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-4">
+                            <img src="${m.avatar}" class="w-14 h-14 rounded-2xl object-cover border border-purple-500/40 shadow-md" onerror="this.src='https://placehold.co/100x100/6b21a8/ffffff?text=M'">
+                            <span class="px-2.5 py-1 bg-purple-950/80 text-purple-300 rounded-full text-[10px] font-semibold border border-purple-800/60">${m.chapter}</span>
+                        </div>
+                        <h3 class="font-bold text-white text-base mb-0.5">${m.name}</h3>
+                        <p class="text-xs font-medium text-purple-400 mb-3">${m.profession} • Joined ${m.joinDate}</p>
+                        <p class="text-xs text-zinc-300 line-clamp-2 leading-relaxed mb-4">${m.bio}</p>
+                    </div>
+                    <div class="pt-4 border-t border-zinc-800 flex items-center justify-between">
+                        <span class="text-[11px] text-zinc-400 font-medium"><i class="fa-solid fa-phone text-zinc-500 mr-1"></i> ${m.phone}</span>
+                        <button onclick="openMemberProfile('${m.id}')" class="bg-zinc-800 hover:bg-purple-600 hover:text-white text-zinc-200 font-semibold px-3 py-1.5 rounded-xl text-xs transition-all border border-zinc-700">View Profile</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openMemberProfile(id) {
+            const m = membersData.find(x => x.id === id);
+            if (!m) return;
+
+            const modalBox = document.getElementById('modal-content-box');
+            modalBox.innerHTML = `
+                <div class="bg-gradient-to-r from-purple-950 via-zinc-900 to-black p-6 text-white relative border-b border-zinc-800">
+                    <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 bg-zinc-800/80 rounded-full flex items-center justify-center text-white hover:bg-zinc-700"><i class="fa-solid fa-xmark text-sm"></i></button>
+                    <div class="flex items-center gap-4">
+                        <img src="${m.avatar}" class="w-16 h-16 rounded-2xl object-cover border-2 border-purple-500 shadow-md">
+                        <div>
+                            <h3 class="text-xl font-bold text-white">${m.name}</h3>
+                            <p class="text-purple-300 text-xs">${m.profession} • ${m.chapter} Chapter</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6 space-y-4 text-xs bg-zinc-900">
+                    <div class="grid grid-cols-2 gap-4 bg-zinc-950 p-3 rounded-2xl border border-zinc-800">
+                        <div>
+                            <span class="text-zinc-500 block font-semibold uppercase text-[10px]">Email Address</span>
+                            <span class="text-zinc-200 font-medium">${m.email}</span>
+                        </div>
+                        <div>
+                            <span class="text-zinc-500 block font-semibold uppercase text-[10px]">Phone Number</span>
+                            <span class="text-zinc-200 font-medium">${m.phone}</span>
+                        </div>
+                        <div>
+                            <span class="text-zinc-500 block font-semibold uppercase text-[10px]">Initiation Year</span>
+                            <span class="text-zinc-200 font-medium">${m.joinDate}</span>
+                        </div>
+                        <div>
+                            <span class="text-zinc-500 block font-semibold uppercase text-[10px]">Membership Status</span>
+                            <span class="text-emerald-400 font-bold">Verified Active</span>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-zinc-500 block font-semibold uppercase text-[10px] mb-1">Biography & Expertise</span>
+                        <p class="text-zinc-300 leading-relaxed">${m.bio}</p>
+                    </div>
+                    <div class="pt-2 flex justify-end gap-2">
+                        <a href="mailto:${m.email}" class="bg-purple-600 hover:bg-purple-500 text-white font-semibold px-4 py-2 rounded-xl text-xs shadow-md transition-all border border-purple-400/30"><i class="fa-solid fa-envelope mr-1"></i> Send Email</a>
+                        <button onclick="closeModal()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-semibold px-4 py-2 rounded-xl text-xs transition-all border border-zinc-700">Close</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-container').classList.remove('hidden');
+        }
+
+        // --- Document Repository Functions ---
+        function filterRepoCategory(cat) {
+            currentRepoCategory = cat;
+            document.querySelectorAll('.repo-cat-btn').forEach(btn => {
+                btn.className = "repo-cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 hover:bg-zinc-800 hover:text-white shrink-0";
+            });
+            document.getElementById(`repo-cat-${cat}`).className = "repo-cat-btn px-4 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white shadow-sm shrink-0 border border-purple-500/30";
+            renderRepository();
+        }
+
+        function renderRepository() {
+            const grid = document.getElementById('repository-grid');
+            const searchVal = document.getElementById('repo-search').value.toLowerCase();
+
+            let filtered = repoData.filter(d => {
+                const matchesCat = currentRepoCategory === 'All' || d.category === currentRepoCategory;
+                const matchesSearch = d.title.toLowerCase().includes(searchVal);
+                return matchesCat && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center text-zinc-500 text-sm">No documents found matching your search.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(d => `
+                <div class="bg-zinc-900 rounded-3xl border border-zinc-800 shadow-xl p-6 flex flex-col justify-between hover:border-purple-500/50 transition-all">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <div class="w-10 h-10 rounded-2xl bg-purple-950/80 border border-purple-800/60 flex items-center justify-center text-purple-300 font-bold text-xs shrink-0">
+                                ${d.type}
+                            </div>
+                            <span class="px-2.5 py-1 bg-zinc-950 text-zinc-400 rounded-full text-[10px] font-semibold border border-zinc-800">${d.category}</span>
+                        </div>
+                        <h3 class="font-bold text-white text-sm mb-2 leading-snug">${d.title}</h3>
+                        <div class="flex items-center gap-3 text-[11px] text-zinc-400 mb-4">
+                            <span><i class="fa-regular fa-clock mr-1"></i> ${d.date}</span>
+                            <span>•</span>
+                            <span>${d.size}</span>
+                        </div>
+                    </div>
+                    <div class="pt-4 border-t border-zinc-800 flex items-center justify-between">
+                        <span class="text-[11px] text-zinc-400 font-medium"><i class="fa-solid fa-download mr-1"></i> ${d.downloads} downloads</span>
+                        <button onclick="downloadDoc('${d.id}')" class="bg-zinc-800 hover:bg-purple-600 hover:text-white text-purple-300 font-semibold px-3 py-1.5 rounded-xl text-xs transition-all flex items-center gap-1 border border-zinc-700">
+                            <i class="fa-solid fa-download text-[10px]"></i> Download
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function downloadDoc(id) {
+            const doc = repoData.find(d => d.id === id);
+            if (doc) {
+                doc.downloads++;
+                renderRepository();
+                showCustomModal('Document Downloaded', `Successfully initiated secure download for "${doc.title}" (${doc.size}).`, 'success');
+            }
+        }
+
+        // --- Admin Modals & Tools ---
+        function openAdminModal(type) {
+            const modalBox = document.getElementById('modal-content-box');
+            if (type === 'pending-members') {
+                modalBox.innerHTML = `
+                    <div class="bg-zinc-950 text-white p-6 relative flex items-center justify-between border-b border-zinc-800">
+                        <div>
+                            <h3 class="text-lg font-bold">Pending Member Approvals</h3>
+                            <p class="text-zinc-400 text-xs">Review applicant attributes before granting portal access.</p>
+                        </div>
+                        <button onclick="closeModal()" class="w-8 h-8 bg-zinc-800 rounded-full flex items-center justify-center text-white hover:bg-zinc-700"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="p-6 space-y-4 max-h-[60vh] overflow-y-auto bg-zinc-900">
+                        ${pendingMembersData.length === 0 ? '<p class="text-center text-zinc-500 text-xs py-8">No pending membership requests.</p>' : 
+                            pendingMembersData.map(p => `
+                                <div class="bg-zinc-950 p-4 rounded-2xl border border-zinc-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                                    <div>
+                                        <h4 class="font-bold text-white text-sm">${p.name} <span class="text-xs font-normal text-zinc-400">(${p.chapter})</span></h4>
+                                        <p class="text-xs text-purple-400 font-medium">${p.profession} • Joined ${p.joinDate}</p>
+                                        <p class="text-xs text-zinc-300 mt-1">${p.bio}</p>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <button onclick="approveMember('${p.id}')" class="bg-purple-600 hover:bg-purple-500 text-white px-3 py-1.5 rounded-xl text-xs font-semibold shadow-sm border border-purple-400/30">Approve</button>
+                                        <button onclick="rejectMember('${p.id}')" class="bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 border border-rose-900 px-3 py-1.5 rounded-xl text-xs font-semibold">Decline</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                    </div>
+                `;
+            } else if (type === 'add-news') {
+                modalBox.innerHTML = `
+                    <div class="bg-zinc-950 text-white p-6 relative flex items-center justify-between border-b border-zinc-800">
+                        <div>
+                            <h3 class="text-lg font-bold">Publish News or Event</h3>
+                            <p class="text-zinc-400 text-xs">Broadcast an announcement to all regional chapters.</p>
+                        </div>
+                        <button onclick="closeModal()" class="w-8 h-8 bg-zinc-800 rounded-full flex items-center justify-center text-white hover:bg-zinc-700"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form onsubmit="handlePublishNews(event)" class="p-6 space-y-3 text-xs bg-zinc-900">
+                        <div>
+                            <label class="block font-bold uppercase text-zinc-400 mb-1">Category</label>
+                            <select id="new-feed-cat" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white">
+                                <option value="News">News & Announcement</option>
+                                <option value="Event">Event & Webinar</option>
+                                <option value="Policy">Governance Policy</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold uppercase text-zinc-400 mb-1">Headline Title</label>
+                            <input type="text" id="new-feed-title" required placeholder="Event title..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-bold uppercase text-zinc-400 mb-1">Date / Time string</label>
+                                <input type="text" id="new-feed-date" required placeholder="April 10, 2026" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white">
+                            </div>
+                            <div>
+                                <label class="block font-bold uppercase text-zinc-400 mb-1">Image Banner URL</label>
+                                <input type="url" id="new-feed-img" placeholder="https://images.unsplash.com/..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-bold uppercase text-zinc-400 mb-1">Content Summary</label>
+                            <textarea id="new-feed-content" required rows="3" placeholder="Full announcement text..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white"></textarea>
+                        </div>
+                        <div class="pt-2 flex justify-end gap-2">
+                            <button type="submit" class="bg-purple-600 hover:bg-purple-500 text-white font-semibold px-4 py-2 rounded-xl text-xs shadow-md border border-purple-400/30">Publish Announcement</button>
+                        </div>
+                    </form>
+                `;
+            }
+            document.getElementById('modal-container').classList.remove('hidden');
+        }
+
+        function openUploadDocModal() {
+            const modalBox = document.getElementById('modal-content-box');
+            modalBox.innerHTML = `
+                <div class="bg-zinc-950 text-white p-6 relative flex items-center justify-between border-b border-zinc-800">
+                    <div>
+                        <h3 class="text-lg font-bold">Upload Repository Document</h3>
+                        <p class="text-zinc-400 text-xs">Add bylaws, templates, or reports for member access.</p>
+                    </div>
+                    <button onclick="closeModal()" class="w-8 h-8 bg-zinc-800 rounded-full flex items-center justify-center text-white hover:bg-zinc-700"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <form onsubmit="handleUploadDoc(event)" class="p-6 space-y-3 text-xs bg-zinc-900">
+                    <div>
+                        <label class="block font-bold uppercase text-zinc-400 mb-1">Document Title</label>
+                        <input type="text" id="up-title" required placeholder="e.g. Q2 Safety Policy" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold uppercase text-zinc-400 mb-1">Category</label>
+                            <select id="up-cat" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white">
+                                <option value="Bylaws">Bylaws & Legal</option>
+                                <option value="Reports">Reports & Financials</option>
+                                <option value="Templates">Templates & Forms</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold uppercase text-zinc-400 mb-1">File Format</label>
+                            <select id="up-type" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white">
+                                <option value="PDF">PDF Document</option>
+                                <option value="DOCX">Word (.docx)</option>
+                                <option value="XLSX">Spreadsheet (.xlsx)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold uppercase text-zinc-400 mb-1">Simulated File (Select File)</label>
+                        <input type="file" required class="w-full text-xs text-zinc-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-purple-950 file:text-purple-300 hover:file:bg-purple-900">
+                    </div>
+                    <div class="pt-2 flex justify-end">
+                        <button type="submit" class="bg-purple-600 hover:bg-purple-500 text-white font-semibold px-4 py-2 rounded-xl text-xs shadow-md border border-purple-400/30">Upload to Repository</button>
+                    </div>
+                </form>
+            `;
+            document.getElementById('modal-container').classList.remove('hidden');
+        }
+
+        function approveMember(id) {
+            const idx = pendingMembersData.findIndex(p => p.id === id);
+            if (idx !== -1) {
+                const mem = pendingMembersData.splice(idx, 1)[0];
+                mem.status = 'Approved';
+                membersData.push(mem);
+                document.getElementById('admin-pending-count').innerText = pendingMembersData.length;
+                renderDirectory(membersData);
+                openAdminModal('pending-members');
+                showCustomModal('Member Approved', `${mem.name} has been verified and added to the member directory.`, 'success');
+            }
+        }
+
+        function rejectMember(id) {
+            pendingMembersData = pendingMembersData.filter(p => p.id !== id);
+            document.getElementById('admin-pending-count').innerText = pendingMembersData.length;
+            openAdminModal('pending-members');
+            showCustomModal('Application Declined', 'The membership request has been declined.', 'info');
+        }
+
+        function handlePublishNews(e) {
+            e.preventDefault();
+            const category = document.getElementById('new-feed-cat').value;
+            const title = document.getElementById('new-feed-title').value;
+            const date = document.getElementById('new-feed-date').value;
+            const image = document.getElementById('new-feed-img').value || 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&auto=format&fit=crop&q=80';
+            const content = document.getElementById('new-feed-content').value;
+
+            feedData.unshift({
+                id: 'f-' + Date.now(),
+                category, title, date, author: currentUser.name, image, content, rsvpd: false, rsvpsCount: 1
+            });
+
+            closeModal();
+            renderFeed();
+            showCustomModal('Published Successfully', 'Your announcement is now live on the member feed.', 'success');
+        }
+
+        function handleUploadDoc(e) {
+            e.preventDefault();
+            const title = document.getElementById('up-title').value;
+            const category = document.getElementById('up-cat').value;
+            const type = document.getElementById('up-type').value;
+
+            repoData.unshift({
+                id: 'r-' + Date.now(),
+                title, category, size: '1.4 MB', type, date: 'Today', downloads: 0
+            });
+
+            closeModal();
+            renderRepository();
+            showCustomModal('Upload Successful', `Document "${title}" has been added to the repository.`, 'success');
+        }
+
+        function saveProfile(e) {
+            e.preventDefault();
+            currentUser.name = document.getElementById('prof-name').value;
+            currentUser.email = document.getElementById('prof-email').value;
+            currentUser.chapter = document.getElementById('prof-chapter').value;
+            currentUser.profession = document.getElementById('prof-profession').value;
+            currentUser.phone = document.getElementById('prof-phone').value;
+            currentUser.bio = document.getElementById('prof-bio').value;
+            currentUser.social = document.getElementById('prof-social').value;
+
+            updateUIForAuth();
+            renderDirectory(membersData);
+            showCustomModal('Profile Updated', 'Your personal attributes have been updated successfully.', 'success');
+        }
+
+        function openPostModal(id) {
+            const item = feedData.find(f => f.id === id);
+            if (!item) return;
+
+            const modalBox = document.getElementById('modal-content-box');
+            modalBox.innerHTML = `
+                <div class="relative h-48 bg-zinc-950">
+                    <img src="${item.image}" class="w-full h-full object-cover opacity-80">
+                    <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 bg-black/60 rounded-full flex items-center justify-center text-white hover:bg-black/80"><i class="fa-solid fa-xmark"></i></button>
+                    <span class="absolute bottom-4 left-4 px-3 py-1 bg-zinc-950/90 backdrop-blur-md rounded-full text-[10px] font-bold text-purple-300 uppercase border border-purple-500/30">${item.category}</span>
+                </div>
+                <div class="p-6 space-y-3 bg-zinc-900">
+                    <div class="flex items-center justify-between text-xs text-zinc-400">
+                        <span><i class="fa-regular fa-calendar mr-1"></i> ${item.date}</span>
+                        <span>By ${item.author}</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white">${item.title}</h3>
+                    <p class="text-xs text-zinc-300 leading-relaxed">${item.content}</p>
+                    <div class="pt-4 flex justify-end">
+                        <button onclick="closeModal()" class="bg-purple-600 text-white font-semibold px-4 py-2 rounded-xl text-xs shadow-md border border-purple-400/30">Close</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-container').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-container').classList.add('hidden');
+        }
+
+        function showCustomModal(title, message, type) {
+            const modalBox = document.getElementById('modal-content-box');
+            const icon = type === 'success' ? 'fa-circle-check text-purple-400' : 'fa-circle-info text-purple-300';
+            modalBox.innerHTML = `
+                <div class="p-6 text-center space-y-4 bg-zinc-900">
+                    <div class="w-12 h-12 rounded-full bg-zinc-950 mx-auto flex items-center justify-center text-2xl border border-purple-500/30">
+                        <i class="fa-solid ${icon}"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white">${title}</h3>
+                    <p class="text-xs text-zinc-300 leading-relaxed">${message}</p>
+                    <button onclick="closeModal()" class="w-full bg-purple-600 hover:bg-purple-500 text-white font-semibold py-2.5 rounded-xl text-xs shadow-md transition-all border border-purple-400/30">Okay</button>
+                </div>
+            `;
+            document.getElementById('modal-container').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
